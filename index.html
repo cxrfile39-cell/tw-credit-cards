@@ -4,16 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>信用卡挑選器</title>
-<meta name="claude:search" content="台灣信用卡比較與推薦工具。選擇常刷的用途、金額、年費與願意配合的條件，頁面會試算每張卡每月實際回饋並排序，另有全部卡片的篩選表與權益異動紀錄。黃色標頭、條列排名的信用卡比較網頁。">
+<meta name="claude:search" content="台灣信用卡比較與推薦工具。選擇常刷的用途、金額、年費與願意配合的條件，頁面會試算每張卡每月實際回饋並排序，另有全部卡片的篩選表與權益異動紀錄。淺黃與深藍配色、條列排名的信用卡比較網頁。">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icons/icon-192.png">
-<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-192.png?v=3">
+<link rel="apple-touch-icon" href="icons/icon-180.png?v=3">
 <meta name="apple-mobile-web-app-title" content="信用卡挑選">
-<meta name="theme-color" content="#ffd02e">
+<meta name="theme-color" content="#faf3dc" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#182635" media="(prefers-color-scheme: dark)">
 <meta name="robots" content="noindex,nofollow">
 <meta name="description" content="依用途、年費與願意配合的條件，試算台灣各銀行信用卡每月實際回饋並排序。">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#15130c);--ink:light-dark(#17140a,#f6f1e2);--mute:light-dark(#625c4b,#b5ad97);--line:light-dark(#ddd6c2,#3b3627);--soft:light-dark(#fff7d9,#242013);--blue:light-dark(#1d3fe0,#9db0ff);--warn:light-dark(#a92c0c,#ff9d80)}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#111b26);--ink:light-dark(#1b2b3c,#eef1f5);--mute:light-dark(#5a6572,#a9b5c2);--line:light-dark(#e3dcc6,#30404f);--soft:light-dark(#faf3dc,#182635);--field:light-dark(#fff,#213243);--blue:light-dark(#1f4e79,#ecd48a);--on:light-dark(#fff,#16222e);--warn:light-dark(#a0330f,#ffa588)}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;overflow-x:clip}
 .in{max-width:1180px;margin:auto;padding:0 max(16px,4vw)}
@@ -26,24 +27,23 @@ button,input,select{font:inherit;color:inherit}
 </head>
 <body>
 <style>
-header{background:#ffd02e;color:#17140a;padding:26px 0 30px}
-header :focus-visible{outline-color:#1d3fe0}
+header{background:var(--soft);border-bottom:1px solid var(--line);padding:26px 0 30px}
 header p{margin:8px 0 20px}
 .panel{display:grid;gap:22px;grid-template-columns:1.5fr 1fr}
 .panel h3{font-size:17px;margin-bottom:8px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
-.chips button{min-height:44px;padding:0 14px;border:1.5px solid #17140a;border-radius:8px;background:transparent;cursor:pointer}
-.chips button[aria-pressed=true]{background:#17140a;color:#ffd02e}
+.chips button{min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:8px;background:var(--field);cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:var(--on)}
 #amts{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;margin-top:12px}
-#amts label{display:flex;align-items:center;gap:8px;background:#fff;border-radius:8px;padding:4px 12px;color:#17140a}
-#amts span{flex:1}#amts input{width:92px;height:40px;border:0;background:none;text-align:right;font-weight:700;color:#17140a}
+#amts label{display:flex;align-items:center;gap:8px;background:var(--field);border:1px solid var(--line);border-radius:8px;padding:4px 12px}
+#amts span{flex:1}#amts input{width:92px;height:40px;border:0;background:none;text-align:right;font-weight:700}
 .opt{display:grid;gap:4px}
 .opt label{display:flex;gap:10px;align-items:center;min-height:44px}
-.opt input[type=checkbox]{width:22px;height:22px;accent-color:#17140a;flex:none}
+.opt input[type=checkbox]{width:22px;height:22px;accent-color:var(--blue);flex:none}
 .sel{display:grid;gap:6px;margin-bottom:10px;font-weight:700}
-header select,header input[type=date]{height:44px;width:100%;border:1.5px solid #17140a;border-radius:8px;background:#fff;color:#17140a;padding:0 10px;color-scheme:light;font-weight:400}
-#inst{margin:-6px 0 20px}#add{min-height:44px;padding:0 18px;border:0;border-radius:8px;background:#17140a;color:#ffd02e;font-weight:700;cursor:pointer}
-#how{background:#fff;border-radius:8px;padding:12px 16px;margin-top:10px;max-width:520px}#how ol{margin:4px 0 0;padding-left:1.3em}
+header select,header input[type=date]{height:44px;width:100%;border:1px solid var(--line);border-radius:8px;background:var(--field);padding:0 10px;font-weight:400}
+#inst{margin:-6px 0 20px}#add{min-height:44px;padding:0 18px;border:0;border-radius:8px;background:var(--blue);color:var(--on);font-weight:700;cursor:pointer}
+#how{background:var(--field);border:1px solid var(--line);border-radius:8px;padding:12px 16px;margin-top:10px;max-width:520px}#how ol{margin:4px 0 0;padding-left:1.3em}
 @media(max-width:760px){.panel{grid-template-columns:minmax(0,1fr)}}
 </style>
 <header><div class="in">
@@ -77,7 +77,7 @@ details.row:last-child{border-bottom:1px solid var(--line)}
 .row summary{display:grid;grid-template-columns:28px 1fr auto;gap:4px 12px;align-items:center;padding:14px 0;cursor:pointer;list-style:none}
 .row summary::-webkit-details-marker{display:none}
 .row .amt{font-weight:800;font-size:20px;font-variant-numeric:tabular-nums}
-.bar{grid-column:2/4;height:8px;background:var(--soft);border-radius:4px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ink)}
+.bar{grid-column:2/4;height:8px;background:var(--soft);border-radius:4px;overflow:hidden}.bar i{display:block;height:100%;background:var(--blue)}
 .body{padding:0 0 18px 40px}.body ul{margin:8px 0;padding-left:1.2em}
 .tag{display:inline-block;font-size:13px;border:1px solid var(--line);border-radius:5px;padding:0 7px;margin-right:5px}
 .tag.w{color:var(--warn);border-color:currentColor}
@@ -90,7 +90,7 @@ details.row:last-child{border-bottom:1px solid var(--line)}
 <section class="sec"><div class="in"><h2 id="rt">推薦結果</h2><div id="best" aria-live="polite">資料載入中…</div><div id="pair" hidden></div><div id="list"></div><button class="more" id="more" hidden>顯示全部</button></div></section>
 
 <style>
-.all{background:var(--soft)}
+.all{background:var(--soft);border-block:1px solid var(--line)}
 .tools{display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px;margin-bottom:16px}
 .tools input,.tools select{height:44px;border:1px solid var(--mute);border-radius:8px;background:var(--bg);padding:0 12px;width:100%}
 table{border-collapse:collapse;width:100%}th,td{text-align:left;vertical-align:top;padding:11px 12px 11px 0;border-bottom:1px solid var(--line)}th{font-size:14px;color:var(--mute)}
