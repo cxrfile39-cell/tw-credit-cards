@@ -189,10 +189,15 @@ $('more').onclick=()=>{full=!full;draw()};
 for(const i of ['q','fb','ff'])$(i).oninput=table;
 amts();
 const get=f=>fetch(`data/${f}.json?d=${Date.now()}`).then(r=>{if(!r.ok)throw r.status;return r.json()});
-get('cards').then(d=>{DATA=d.cards;$('stamp').textContent=`${DATA.length} 種卡片方案，${d.checkedAt} 查核。`;
-  $('fb').insertAdjacentHTML('beforeend',[...new Set(DATA.map(c=>c.bank))].map(b=>`<option>${esc(b)}</option>`).join(''));draw();table();
-  return get('changes').then(l=>{const t=today();$('log').innerHTML=l.sort((a,b)=>b.date.localeCompare(a.date)).slice(0,40).map(x=>{const c=DATA.find(c=>c.id===x.card);return `<li><b>${esc(x.date)}${x.date>t?'<br><span class="tag w">即將生效</span>':''}</b><span>${c?`<b>${esc(c.bank)} ${esc(c.name)}</b>：`:''}${esc(x.text)}</span></li>`}).join('')})
+let seen='';
+const load=()=>Promise.all([get('cards'),get('changes')]).then(([d,l])=>{
+  const key=JSON.stringify([d,l]);if(key===seen)return;seen=key;
+  DATA=d.cards;$('stamp').textContent=`${DATA.length} 種卡片方案，${d.checkedAt} 查核。`;
+  const was=$('fb').value;$('fb').innerHTML='<option value="">所有銀行</option>'+[...new Set(DATA.map(c=>c.bank))].map(b=>`<option>${esc(b)}</option>`).join('');$('fb').value=was;if($('fb').selectedIndex<0)$('fb').value='';
+  draw();table();
+  const t=today();$('log').innerHTML=l.sort((a,b)=>b.date.localeCompare(a.date)).slice(0,40).map(x=>{const c=DATA.find(c=>c.id===x.card);return `<li><b>${esc(x.date)}${x.date>t?'<br><span class="tag w">即將生效</span>':''}</b><span>${c?`<b>${esc(c.bank)} ${esc(c.name)}</b>：`:''}${esc(x.text)}</span></li>`}).join('');
 }).catch(()=>{if(!DATA.length)$('best').textContent='資料讀取失敗，請重新整理。'});
+load();
 // 加到主畫面：嵌在其他頁面或已安裝時不顯示
 const framed=self!==top,standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
 if(!framed&&!standalone&&location.protocol==='https:'||/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&!standalone){
@@ -211,6 +216,23 @@ if(!framed&&!standalone&&location.protocol==='https:'||/^(localhost|127\.0\.0\.1
     const h=$('how');h.innerHTML=text;h.hidden=!h.hidden;$('add').setAttribute('aria-expanded',!h.hidden)};
 }
 if(!framed&&'serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+// 自動更新：切回畫面時抓新資料；網頁本身改版就重新載入（選項已存在瀏覽器，不會遺失）
+if(!framed){
+  const sig=d=>[...d.querySelectorAll('body style,body>script')].map(e=>e.textContent).join('');
+  const mine=sig(document);let last=Date.now(),day=today();
+  const check=async()=>{
+    if(document.visibilityState!=='visible'||Date.now()-last<6e4)return;last=Date.now();
+    if(day!==today()){if(asof===day){asof=today();$('asof').value=asof;draw();table()}day=today()}
+    load();
+    try{
+      const res=await fetch('./',{cache:'no-cache'});if(!res.ok)return;
+      const next=sig(new DOMParser().parseFromString(await res.text(),'text/html'));
+      if(!next||next===mine||sessionStorage.getItem('ccnext')===next)return;
+      sessionStorage.setItem('ccnext',next);location.reload();
+    }catch{}
+  };
+  document.addEventListener('visibilitychange',check);addEventListener('pageshow',e=>{if(e.persisted)check()});
+}
 }
 </script>
 </body>
