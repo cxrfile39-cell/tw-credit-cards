@@ -6,7 +6,9 @@ import pathlib
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-CATS = {"general", "momo", "costco", "dining", "online", "grocery", "cvs", "store", "linepay", "transport",
+WHO = {"civil", "doctor", "dentist", "tcm", "pharmacist", "cpa", "architect", "teacher",
+       "toyota", "benz", "nissan", "luxgen"}
+CATS = {"skm", "sogo", "feds", "breeze", "t101", "hanshin", "cpc", "car", "general", "momo", "costco", "dining", "online", "grocery", "cvs", "store", "linepay", "transport",
         "travel", "sub", "insurance", "overseas", "japan"}
 NEEDS = {"bank", "switch", "register"}
 LEVELS = {"easy", "first", "pay", "unknown"}
@@ -46,6 +48,8 @@ for c in data["cards"]:
         err(w, "src 錯誤")
     if not is_date(c.get("checked")):
         err(w, "checked 不是日期")
+    if set(c.get("who", [])) - WHO or set(c.get("brand", [])) - CATS:
+        err(w, "who 或 brand 代碼錯誤")
     if "income" in c and not num(c["income"]):
         err(w, "income 須為數字（萬元）")
     fee = c.get("fee", {})
@@ -63,6 +67,8 @@ for c in data["cards"]:
             err(p, "base 錯誤")
         if "cap" in r and "base" not in r:
             err(p, "有 cap 時必須寫 base")
+        if set(r.get("who", [])) - WHO or set(r.get("not", [])) - CATS:
+            err(p, "who 或 not 代碼錯誤")
         if set(r.get("needs", [])) - NEEDS:
             err(p, "needs 錯誤")
         if not is_date(r.get("until")) or ("from" in r and not is_date(r["from"])):

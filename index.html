@@ -58,7 +58,8 @@ header select,header input[type=date]{height:44px;width:100%;border:1px solid va
 <div id="inst" hidden><button type="button" id="add" aria-expanded="false" aria-controls="how">加到主畫面</button><div id="how" hidden></div></div>
 <div class="panel">
 <div><h3>哪一種最像你？</h3><div class="chips" id="pre"></div><details class="set own"><summary id="ownt">你手上有哪些卡？可複選</summary><div id="own"></div></details>
-<details class="set"><summary>調整用途與每月金額</summary><div class="chips" id="chips"></div><div id="amts"></div></details></div>
+<details class="set own"><summary id="whot">你的身分或車款（有專屬卡）</summary><div class="chips" id="who"></div></details>
+<details class="set"><summary>調整用途與每月金額</summary><div class="chips" id="chips"></div><p style="margin:14px 0 8px;font-size:14px" class="mute">指定百貨與用車</p><div class="chips" id="chips2"></div><div id="amts"></div></details></div>
 <div class="opt">
 <label class="sel" style="display:grid">年收入
 <select id="inc"><option value="">先不篩選</option><option value="70">70 萬元以上</option><option value="30">30 萬到 70 萬元</option><option value="0">不到 30 萬元，或沒有薪資證明</option></select></label>
@@ -128,8 +129,10 @@ footer{padding:26px 0 40px;font-size:14px;color:var(--mute)}
 </div></footer>
 <script>
 {
-const CATS={general:'一般消費',dining:'餐飲',online:'其他網購',momo:'momo',costco:'Costco 店內',grocery:'超市量販',cvs:'7-ELEVEN',store:'百貨',linepay:'LINE Pay',transport:'加油交通',travel:'訂房機票',sub:'影音訂閱',insurance:'保費',overseas:'海外實體',japan:'日本韓國'};
-const DEF={general:8000,dining:5000,online:5000,momo:3000,costco:5000,grocery:4000,cvs:1500,store:5000,linepay:5000,transport:3000,travel:10000,sub:800,insurance:5000,overseas:20000,japan:20000};
+const EXTRA={skm:'新光三越',sogo:'遠東 SOGO',feds:'遠東百貨',t101:'台北 101',breeze:'微風',hanshin:'漢神巨蛋',cpc:'中油加油',car:'汽車原廠保養'};
+const WHO={civil:'公務人員',doctor:'醫師',dentist:'牙醫師',tcm:'中醫師',pharmacist:'藥師',cpa:'會計師',architect:'建築師',teacher:'教師',toyota:'TOYOTA／Lexus 車主',benz:'賓士車主',nissan:'NISSAN 車主',luxgen:'LUXGEN 車主'};
+const CATS={...EXTRA,general:'一般消費',dining:'餐飲',online:'其他網購',momo:'momo',costco:'Costco 店內',grocery:'超市量販',cvs:'7-ELEVEN',store:'其他百貨',linepay:'LINE Pay',transport:'加油交通',travel:'訂房機票',sub:'影音訂閱',insurance:'保費',overseas:'海外實體',japan:'日本韓國'};
+const DEF={skm:5000,sogo:5000,feds:5000,t101:5000,breeze:5000,hanshin:5000,cpc:4000,car:5000,general:8000,dining:5000,online:5000,momo:3000,costco:5000,grocery:4000,cvs:1500,store:5000,linepay:5000,transport:3000,travel:10000,sub:800,insurance:5000,overseas:20000,japan:20000};
 const NEED={bank:'帳戶扣繳',switch:'切換方案',register:'登錄'};
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -138,15 +141,16 @@ const col=c=>/^#[0-9a-f]{6}$/i.test(c)?c:'#444';
 const nt=n=>Math.round(n).toLocaleString('zh-TW');
 const pad=n=>String(n).padStart(2,'0');
 const today=(n=0)=>{const d=new Date();d.setDate(d.getDate()+n);return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`};
-const PRE={'外食、網購為主':{dining:6000,online:5000,general:4000},'家庭採買':{grocery:8000,transport:4000,store:3000,general:5000},'近期去日本韓國':{japan:30000,general:8000},'不想研究，什麼都刷':{general:20000},'繳保費':{insurance:15000,general:8000},'常用 LINE Pay':{linepay:10000,general:5000},'常逛 momo':{momo:8000,general:6000}};
-let st={sel:{...PRE['外食、網購為主']},hit:'0.7',own:[],inc:'',fee:'easy',asset:'0',bank:true,switch:true,register:false};
-try{const s=JSON.parse(localStorage.getItem('ccpick'));if(s&&s.sel){st={...st,...s};if(!Array.isArray(st.own))st.own=[];if(st.cur&&!st.own.length)st.own=[st.cur];delete st.cur;st.sel=Object.fromEntries(Object.entries(s.sel).filter(([k])=>CATS[k]))}}catch{}
+const PRE={'外食、網購為主':{dining:6000,online:5000,general:4000},'家庭採買':{grocery:8000,transport:4000,store:3000,general:5000},'近期去日本韓國':{japan:30000,general:8000},'不想研究，什麼都刷':{general:20000},'繳保費':{insurance:15000,general:8000},'常逛百貨':{store:10000,dining:4000,general:4000},'開車族':{cpc:4000,car:3000,general:8000},'常用 LINE Pay':{linepay:10000,general:5000},'常逛 momo':{momo:8000,general:6000}};
+let st={sel:{...PRE['外食、網購為主']},hit:'0.7',own:[],who:[],inc:'',fee:'easy',asset:'0',bank:true,switch:true,register:false};
+try{const s=JSON.parse(localStorage.getItem('ccpick'));if(s&&s.sel){st={...st,...s};if(!Array.isArray(st.own))st.own=[];if(!Array.isArray(st.who))st.who=[];if(st.cur&&!st.own.length)st.own=[st.cur];delete st.cur;st.sel=Object.fromEntries(Object.entries(s.sel).filter(([k])=>CATS[k]))}}catch{}
 const save=()=>{try{localStorage.setItem('ccpick',JSON.stringify(st))}catch{}};
 let DATA=[],asof=today(14);
 const live=(r,d)=>(!r.from||r.from<=d)&&r.until>=d;
-const ok=r=>live(r,asof)&&(r.needs||[]).every(n=>st[n])&&(r.asset||0)<=+st.asset;
+const ok=r=>live(r,asof)&&(r.needs||[]).every(n=>st[n])&&(r.asset||0)<=+st.asset&&(!r.who||r.who.some(w=>st.who.includes(w)));
+const whoOk=c=>!c.who||c.who.some(w=>st.who.includes(w));
 // 指定通路沒有規則時退回一般回饋；超商與保費不退回，因多數銀行排除
-const back=k=>k==='japan'?['japan','overseas','general']:k==='overseas'?['overseas','general']:k==='momo'?['momo','online','general']:['cvs','insurance','costco','general'].includes(k)?[k]:[k,'general'];
+const back=k=>['skm','sogo','feds','t101','breeze','hanshin'].includes(k)?[k,'store','general']:k==='cpc'?[k,'transport','general']:k==='japan'?['japan','overseas','general']:k==='overseas'?['overseas','general']:k==='momo'?['momo','online','general']:['cvs','insurance','costco','general'].includes(k)?[k]:[k,'general'];
 const gross=(r,s)=>r.min&&s<r.min?0:r.cap==null?s*r.r/100:s*r.base/100+Math.min(s*(r.r-r.base)/100,r.cap);
 const LIM=new Set(['dining','online','grocery','store','transport','travel','sub']);
 function calc(card,sel){
@@ -154,7 +158,7 @@ function calc(card,sel){
   // 同時比較指定通路與一般回饋：加碼到頂時一般回饋可能更高
   const one=(k,s,keys)=>{
     let best=null,val=0;
-    for(const key of keys)for(const r of card.rules)if(r.c.includes(key)&&ok(r)){const v=gross(r,s);if(v>val){val=v;best=r}}
+    for(const key of keys)for(const r of card.rules)if(r.c.includes(key)&&!(r.not||[]).includes(k)&&ok(r)){const v=gross(r,s);if(v>val){val=v;best=r}}
     if(best&&best.cap!=null&&best.g){const b=s*best.base/100,left=Math.max(0,best.cap-(used[best.g]||0)),x=Math.min(val-b,left);used[best.g]=(used[best.g]||0)+x;val=b+x}
     sum+=val;if(s>0)parts.push({k,s,v:val,r:best});
   };
@@ -212,7 +216,7 @@ const doing=x=>[...needs(x)].map(n=>DO[n]||`在該銀行放 ${n.slice(5)} 萬元
 const nm=c=>c.bank+' '+c.name;
 const NEAR=50; // 每月差不到這個金額，就選比較省事的
 const incOk=c=>st.inc===''||(c.income||0)<=+st.inc;
-const rank=()=>DATA.filter(c=>feeOk(c)&&incOk(c)).map(c=>calc(c,st.sel)).filter(x=>x.sum>=.5).sort((a,b)=>b.sum-a.sum||effort(a)-effort(b));
+const rank=()=>DATA.filter(c=>feeOk(c)&&incOk(c)&&whoOk(c)).map(c=>calc(c,st.sel)).filter(x=>x.sum>=.5).sort((a,b)=>b.sum-a.sum||effort(a)-effort(b));
 const choose=L=>L.filter(x=>x.sum>=L[0].sum-NEAR).sort((a,b)=>effort(a)-effort(b)||b.sum-a.sum)[0];
 const beats=(a,b)=>a.sum>=b.sum&&[...needs(a)].every(n=>needs(b).has(n));
 // 手上的卡：CUBE 兩種方案是同一張卡，只能擇一
@@ -242,9 +246,18 @@ function team(extra){
   let L=[[]];for(const k of st.own)L=byKey(k).flatMap(c=>L.map(l=>[...l,c]));
   return L.map(l=>split(extra?[...l,extra]:l)).sort((a,b)=>b.sum-a.sum)[0];
 }
+// 專屬卡與聯名卡：優勢常在折扣、停車，不只看回饋；權益待公告時用目前權益估算
+const special=c=>(c.who&&whoOk(c))||(c.brand||[]).some(b=>st.sel[b]>0)||(c.rules.some(r=>r.who&&r.who.some(w=>st.who.includes(w))));
+function specials(ref){
+  const L=DATA.filter(c=>special(c)&&whoOk(c)&&c!==ref.card);if(!L.length)return '';
+  return `<h2 class="gap">${st.who.length?'你可辦的專屬卡與聯名卡':'相關聯名卡'}</h2><p class="hint">這類卡的優勢常在折扣、停車或身分禮遇，沒有算進回饋金額。</p>`+L.map(c=>{
+    const keep=asof,old=c.rules.length&&!c.rules.some(r=>live(r,asof));if(old)asof=today();const x=calc(c,st.sel);asof=keep;
+    const t=!c.rules.length?'回饋率待查核，暫不試算':`單用這張，每月回饋約 ${nt(x.sum)} 元${old?'（以目前權益估算，2027 年待公告或待查核）':''}`;
+    return `<div class="alt">${plastic(c)}<div><b>${esc(nm(c))}</b>${st.own.includes(base(c))?'<span class="new">已持有</span>':''}<br><small>${esc(t)}${c.income?`；年收入約需 ${c.income} 萬元以上`:''}</small><ul class="why" style="font-size:14px">${c.tips.slice(0,3).map(q=>`<li>${esc(q)}</li>`).join('')}</ul><small>年費：${esc(c.fee.how)}　<a href="${url(c.url)}" target="_blank" rel="noopener">查看來源</a></small></div></div>`}).join('');
+}
 function drawOwn(tot){
   const now=team(),mine=new Set(st.own);
-  const plans=()=>DATA.filter(c=>feeOk(c)&&incOk(c)&&!mine.has(base(c))&&c.rules.some(r=>live(r,asof))).map(c=>{const t=team(c),me=t.use.find(u=>u.card===c);return {t,c,me,gain:t.sum-now.sum,sum:t.sum,parts:me?me.parts:[]}}).filter(p=>p.me&&p.gain>=1).sort((a,b)=>b.gain-a.gain||effort(a)-effort(b));
+  const plans=()=>DATA.filter(c=>feeOk(c)&&incOk(c)&&whoOk(c)&&!mine.has(base(c))&&c.rules.some(r=>live(r,asof))).map(c=>{const t=team(c),me=t.use.find(u=>u.card===c);return {t,c,me,gain:t.sum-now.sum,sum:t.sum,parts:me?me.parts:[]}}).filter(p=>p.me&&p.gain>=1).sort((a,b)=>b.gain-a.gain||effort(a)-effort(b));
   const P=plans(),pick=P.length&&P[0].gain>=NEAR?P.filter(p=>p.gain>=NEAR&&p.gain>=P[0].gain-NEAR).sort((a,b)=>effort(a)-effort(b)||b.gain-a.gain)[0]:null;
   const plan=pick?pick.t:now,why=[];
   const cats=u=>[...new Set(u.parts.map(p=>p.k))].map(k=>CATS[k]).join('、');
@@ -256,7 +269,8 @@ function drawOwn(tot){
     if(!none)why.push(`手上的卡照最佳刷法，每月約 ${nt(now.sum)} 元；加辦後約 ${nt(plan.sum)} 元，一年多約 ${nt(pick.gain*12)} 元`);
     if(pick!==P[0])why.push(`加辦${nm(P[0].c)}每月可再多 ${nt(P[0].gain-pick.gain)} 元，但要${doing(P[0])}；差距不大，選省事的`);
     why.push(effort(pick)?`新卡要做的事：${doing(pick)}`:'新卡不用設扣繳、不用切換方案、不用登錄');
-    why.push(pick.c.income?`申請門檻：年收入約 ${pick.c.income} 萬元以上，需附財力證明`:'申請門檻：這張卡的收入條件尚未查到，申請前請先看銀行頁面');
+    if(pick.c.who)why.push(`限${pick.c.who.map(w=>WHO[w]).join('、')}申請。${pick.c.tips.slice(0,2).join('；')}`);
+    else why.push(pick.c.income?`申請門檻：年收入約 ${pick.c.income} 萬元以上，需附財力證明`:'申請門檻：這張卡的收入條件尚未查到，申請前請先看銀行頁面');
   }else why.push(P.length?`就算加辦最適合的${nm(P[0].c)}，每月也只多 ${nt(P[0].gain)} 元，不到 ${NEAR} 元`:'依你的用途和條件，沒有其他卡能再增加回饋');
   const miss=Object.keys(st.sel).filter(k=>st.sel[k]>0&&!plan.use.some(u=>u.parts.some(p=>p.k===k)));
   if(miss.length)why.push(`${miss.map(k=>CATS[k]).join('、')}目前沒有查到可用的回饋`);
@@ -272,6 +286,7 @@ function drawOwn(tot){
   if(pick&&!st.inc&&pick.c.income>=50){st.inc='30';const q=plans()[0];st.inc='';if(q&&q.gain>=NEAR)alt.push([`如果年收入不到 ${pick.c.income} 萬元`,q])}
   for(const p of P){if(alt.length>2)break;if(p!==pick&&p.gain>=NEAR&&!alt.some(a=>a[1].c===p.c)&&base(p.c)!==(pick?base(pick.c):''))alt.push(['另一個選擇',p])}
   if(alt.length)out+=`<h2 class="gap">也可以改加辦</h2>${alt.map(([w,p])=>`<div class="alt">${plastic(p.c)}<div>${esc(w)}<br><b>${esc(nm(p.c))}</b><br><small>每月約多 ${nt(p.gain)} 元，用來刷${cats(p.me)}${doing(p)?`；需${esc(doing(p))}`:''}</small></div></div>`).join('')}`;
+  out+=specials(pick?{card:pick.c}:{});
   out+='<p class="hint" style="margin-top:22px">卡片圖為示意，非實際卡面。</p>';
   $('list').innerHTML=out;
 }
@@ -290,7 +305,8 @@ function draw(){
     else{const b=res.find(y=>y!==x&&y.card.name.replace(/（.*/,'')!==x.card.name.replace(/（.*/,''));if(b){const d=x.sum-b.sum;why.push(d>=NEAR?`比第二名${nm(b.card)}每月多 ${nt(d)} 元，差距明顯`:`和第二名${nm(b.card)}只差 ${nt(d)} 元，${effort(x)<effort(b)?'但這張比較省事':'兩張都可以，選你習慣的銀行即可'}`)}}
     why.push(effort(x)?`你要做的事：${doing(x)}`:'不用設扣繳、不用切換方案、不用登錄');
   }
-  why.push(x.card.income?`申請門檻：年收入約 ${x.card.income} 萬元以上，需附財力證明`:'申請門檻：這張卡的收入條件尚未查到，申請前請先看銀行頁面');
+  if(x.card.who)why.push(`限${x.card.who.map(w=>WHO[w]).join('、')}申請。${x.card.tips.slice(0,2).join('；')}`);
+  else why.push(x.card.income?`申請門檻：年收入約 ${x.card.income} 萬元以上，需附財力證明`:'申請門檻：這張卡的收入條件尚未查到，申請前請先看銀行頁面');
   const h=x;
   best.innerHTML=`<h2>建議申請${esc(nm(h.card))}</h2><div class="top">${plastic(h.card)}<div><p>每月刷 ${nt(tot)} 元，每月回饋約</p><p class="big">${nt(h.sum)} 元</p><p>等於 ${(h.sum/tot*100).toFixed(2)}%，一年約 ${nt(h.sum*12)} 元。</p></div></div><ul class="why">${why.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>${detail(h)}`;
   // 什麼情況改選別張
@@ -306,6 +322,7 @@ function draw(){
     st[k]=v;const y=rank()[0];if(y&&y.sum-Math.max(h.sum,top.sum)>=NEAR)add(`如果你${t}`,y,diff(y)+`；需${doing(y)}`);Object.assign(st,keep);
   }
   let out=alt.length?`<h2 class="gap">什麼情況改選別張</h2>${alt.join('')}`:'';
+  out+=specials(h);
   if(n>1){let b=null;for(let i=0;i<res.length;i++)for(let j=i+1;j<res.length;j++){
       if(res[i].card.id.startsWith('cathay-cube')&&res[j].card.id.startsWith('cathay-cube'))continue;
       const A={},B={},val=(z,k)=>z.parts.filter(p=>p.k===k).reduce((a,p)=>a+p.v,0);
@@ -315,7 +332,7 @@ function draw(){
     const names=o=>Object.keys(o).map(k=>CATS[k]).join('、');
     if(b&&b.s-Math.max(h.sum,top.sum)>=NEAR)out+=`<div class="pair"><div class="duo">${plastic(b.a)}${plastic(b.c)}</div><b>值得帶兩張：合計每月約 ${nt(b.s)} 元，比只用一張最多再多 ${nt(b.s-Math.max(h.sum,top.sum))} 元</b><br>${esc(nm(b.a))}刷${names(b.A)}；${esc(nm(b.c))}刷${names(b.B)}。同樣須符合兩張卡各自的條件。</div>`;
     else if(b)out+=`<p class="off">一張就夠：再多帶一張，每月最多只多 ${nt(Math.max(0,b.s-Math.max(h.sum,top.sum)))} 元。</p>`}
-  const off=DATA.filter(c=>feeOk(c)&&incOk(c)&&c.rules.length&&!c.rules.some(r=>live(r,asof))&&c.rules.some(r=>r.until>=today()));
+  const off=DATA.filter(c=>feeOk(c)&&incOk(c)&&whoOk(c)&&!special(c)&&(!c.brand||c.brand.includes('store'))&&c.rules.length&&!c.rules.some(r=>live(r,asof))&&c.rules.some(r=>r.until>=today()&&r.r>=1));
   if(off.length)out+=`<p class="off"><b>先不要急著辦：</b>${esc(off.map(nm).join('、'))}。這些卡在 ${asof} 的權益銀行還沒公告或還沒查到，等更新後才會列入比較。</p>`;
   const rest=res.filter(y=>y.card.id!==h.card.id);
   if(rest.length)out+=`<details class="rest"><summary>看其他 ${rest.length} 張，以及為什麼沒選</summary><p class="hint">金額都是估算，須符合各卡條件才拿得到。卡片圖為示意，非實際卡面。</p>${rest.map(y=>{
@@ -332,13 +349,17 @@ function table(){
   $('tb').innerHTML=L.map(c=>{const a=c.rules.filter(r=>live(r,asof)&&r.r>0),m=a.sort((x,y)=>y.r-x.r)[0];
     return `<tr><td><b><a href="${url(c.url)}" target="_blank" rel="noopener">${esc(c.bank)} ${esc(c.name)}</a></b><small>${esc(c.tips[0]||'')}</small></td><td data-l="國內一般">${pick(c,'general')}</td><td data-l="海外一般">${pick(c,'overseas')}</td><td data-l="最高">${m?`${m.r}% ${m.c.slice(0,3).map(k=>CATS[k]).join('、')}${m.c.length>3?'等':''}`:'—'}</td><td data-l="年費">${c.fee.amt?nt(c.fee.amt)+' 元。':''}${esc(c.fee.how)}</td><td data-l="查核">${tags(c)}<small>${esc(c.checked)}</small></td></tr>`}).join('')||'<tr><td colspan="6">找不到符合的卡片。</td></tr>';
 }
-$('chips').innerHTML=Object.entries(CATS).map(([k,v])=>`<button type="button" data-k="${k}" aria-pressed="${k in st.sel}">${v}</button>`).join('');
+const chip=o=>Object.entries(o).map(([k,v])=>`<button type="button" data-k="${k}" aria-pressed="${k in st.sel}">${v}</button>`).join('');
+$('chips').innerHTML=chip(Object.fromEntries(Object.entries(CATS).filter(([k])=>!(k in EXTRA))));$('chips2').innerHTML=chip(EXTRA);
+const whot=()=>{$('whot').textContent=st.who.length?'你的身分或車款：'+st.who.map(w=>WHO[w]).join('、'):'你的身分或車款（有專屬卡）'};
+st.who=st.who.filter(w=>WHO[w]);$('who').innerHTML=Object.entries(WHO).map(([k,v])=>`<button type="button" data-w="${k}" aria-pressed="${st.who.includes(k)}">${v}</button>`).join('');whot();
+$('who').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.w,on=!st.who.includes(k);st.who=on?[...st.who,k]:st.who.filter(w=>w!==k);b.setAttribute('aria-pressed',on);whot();draw()};
 $('pre').innerHTML=Object.keys(PRE).map(k=>`<button type="button" data-p="${k}">${k}</button>`).join('');
-const mark=()=>{const j=o=>JSON.stringify(Object.entries(o).sort());$('pre').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',j(PRE[b.dataset.p])===j(st.sel)));$('chips').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k in st.sel))};
+const mark=()=>{const j=o=>JSON.stringify(Object.entries(o).sort());$('pre').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',j(PRE[b.dataset.p])===j(st.sel)));document.querySelectorAll('#chips button,#chips2 button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k in st.sel))};
 $('pre').onclick=e=>{const b=e.target.closest('button');if(!b)return;st.sel={...PRE[b.dataset.p]};mark();amts();draw()};
 mark();
 if(matchMedia('(min-width:761px)').matches)document.querySelectorAll('header .set').forEach(d=>d.open=true);
-$('chips').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;if(k in st.sel)delete st.sel[k];else st.sel[k]=DEF[k];mark();amts();draw()};
+$('chips').onclick=$('chips2').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;if(k in st.sel)delete st.sel[k];else st.sel[k]=DEF[k];mark();amts();draw()};
 $('amts').oninput=e=>{const k=e.target.dataset.k;if(k){st.sel[k]=Math.min(1e7,Math.max(0,+e.target.value||0));mark();draw()}};
 for(const i of ['fee','asset','hit','inc']){$(i).value=st[i];$(i).onchange=e=>{st[i]=e.target.value;draw()}}
 for(const i of ['bank','switch','register']){$(i).checked=st[i];$(i).onchange=e=>{st[i]=e.target.checked;draw()}}
