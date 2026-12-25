@@ -5,6 +5,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>信用卡挑選器</title>
 <meta name="claude:search" content="台灣信用卡比較與推薦工具。選擇常刷的用途、金額、年費與願意配合的條件，頁面會試算每張卡每月實際回饋並排序，另有全部卡片的篩選表與權益異動紀錄。黃色標頭、條列排名的信用卡比較網頁。">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="apple-mobile-web-app-title" content="信用卡挑選">
+<meta name="theme-color" content="#ffd02e">
 <meta name="robots" content="noindex,nofollow">
 <meta name="description" content="依用途、年費與願意配合的條件，試算台灣各銀行信用卡每月實際回饋並排序。">
 <style>
@@ -37,11 +42,14 @@ header p{margin:8px 0 20px}
 .opt input[type=checkbox]{width:22px;height:22px;accent-color:#17140a;flex:none}
 .sel{display:grid;gap:6px;margin-bottom:10px;font-weight:700}
 header select,header input[type=date]{height:44px;width:100%;border:1.5px solid #17140a;border-radius:8px;background:#fff;color:#17140a;padding:0 10px;color-scheme:light;font-weight:400}
+#inst{margin:-6px 0 20px}#add{min-height:44px;padding:0 18px;border:0;border-radius:8px;background:#17140a;color:#ffd02e;font-weight:700;cursor:pointer}
+#how{background:#fff;border-radius:8px;padding:12px 16px;margin-top:10px;max-width:520px}#how ol{margin:4px 0 0;padding-left:1.3em}
 @media(max-width:760px){.panel{grid-template-columns:minmax(0,1fr)}}
 </style>
 <header><div class="in">
 <h1>信用卡挑選器</h1>
 <p>選你常刷的地方，直接算出每張卡每月實際拿回多少。<span id="stamp"></span></p>
+<div id="inst" hidden><button type="button" id="add" aria-expanded="false" aria-controls="how">加到主畫面</button><div id="how" hidden></div></div>
 <div class="panel">
 <div><h3>主要用途與每月金額</h3><div class="chips" id="chips"></div><div id="amts"></div></div>
 <div class="opt">
@@ -185,6 +193,24 @@ get('cards').then(d=>{DATA=d.cards;$('stamp').textContent=`${DATA.length} 種卡
   $('fb').insertAdjacentHTML('beforeend',[...new Set(DATA.map(c=>c.bank))].map(b=>`<option>${esc(b)}</option>`).join(''));draw();table();
   return get('changes').then(l=>{const t=today();$('log').innerHTML=l.sort((a,b)=>b.date.localeCompare(a.date)).slice(0,40).map(x=>{const c=DATA.find(c=>c.id===x.card);return `<li><b>${esc(x.date)}${x.date>t?'<br><span class="tag w">即將生效</span>':''}</b><span>${c?`<b>${esc(c.bank)} ${esc(c.name)}</b>：`:''}${esc(x.text)}</span></li>`}).join('')})
 }).catch(()=>{if(!DATA.length)$('best').textContent='資料讀取失敗，請重新整理。'});
+// 加到主畫面：嵌在其他頁面或已安裝時不顯示
+const framed=self!==top,standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+if(!framed&&!standalone&&location.protocol==='https:'||/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&!standalone){
+  const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1),app=/\bLine\/|FBAN|FBAV|Instagram/i.test(ua);
+  let ask=null;
+  const li=a=>`<ol>${a.map(x=>`<li>${x}</li>`).join('')}</ol>`;
+  const text=app?'<b>這裡是 App 內建的瀏覽器，不能直接加入</b>'+li([`開啟選單，選「用${ios?' Safari ':'瀏覽器'}開啟」`,'在新開的頁面再按一次「加到主畫面」'])
+    :ios?'<b>iPhone、iPad 加入方式</b>'+li(['點瀏覽器的分享按鈕（方框加向上箭頭；有些版本收在「⋯」選單裡）','往下滑，選「加入主畫面」','按「加入」'])
+    :/Android/.test(ua)?'<b>Android 加入方式</b>'+li(['點瀏覽器右上角的選單','選「加到主畫面」或「安裝應用程式」'])
+    :'<b>電腦加入方式</b>'+li(['Chrome、Edge：點網址列右側的安裝圖示','Mac 的 Safari：從「檔案」選「加入 Dock」']);
+  $('inst').hidden=false;
+  addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e});
+  addEventListener('appinstalled',()=>{$('inst').hidden=true});
+  $('add').onclick=async()=>{
+    if(ask){const a=ask;ask=null;try{await a.prompt();return}catch{}}
+    const h=$('how');h.innerHTML=text;h.hidden=!h.hidden;$('add').setAttribute('aria-expanded',!h.hidden)};
+}
+if(!framed&&'serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
 </body>

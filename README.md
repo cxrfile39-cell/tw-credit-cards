@@ -7,6 +7,7 @@
 - `index.html`：網頁與試算邏輯
 - `data/cards.json`：卡片資料
 - `data/changes.json`：權益異動紀錄
+- `manifest.webmanifest`、`sw.js`、`icons/`：加到主畫面與離線開啟
 - `scripts/validate.py`：資料格式檢查，更新後先執行 `python3 scripts/validate.py`
 
 ## 開啟網站
