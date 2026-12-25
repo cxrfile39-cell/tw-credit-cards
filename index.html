@@ -67,23 +67,27 @@ header select,header input[type=date]{height:44px;width:100%;border:1px solid va
 
 <style>
 .sec{padding:34px 0}
-.top{display:grid;grid-template-columns:minmax(0,340px) 1fr;gap:28px;align-items:center;margin-bottom:26px}
-.plastic{aspect-ratio:1.586;border-radius:16px;color:#fff;padding:20px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 10px 0 -4px rgba(0,0,0,.18);background:linear-gradient(150deg,rgba(255,255,255,.16) 45%,transparent 45.2%),var(--c)}
-.plastic b{font-size:22px;line-height:1.25}.plastic i{width:42px;height:31px;border-radius:6px;background:linear-gradient(#f3dc92,#c9a546)}
+.top{display:grid;grid-template-columns:minmax(0,340px) 1fr;gap:20px 28px;align-items:center;margin-bottom:18px}
+.plastic{position:relative;overflow:hidden;aspect-ratio:1.586;border-radius:6.5% / 10.3%;color:#fff;background:var(--c);container-type:inline-size;flex:none;box-shadow:0 1px 3px rgba(0,0,0,.35)}
+.plastic svg{position:absolute;inset:0;width:100%;height:100%}
+.plastic span,.plastic b{position:absolute;left:8%;right:8%;line-height:1.2;text-shadow:0 1px 2px rgba(0,0,0,.3)}
+.plastic span{top:9%;font-size:max(11px,6.2cqw)}.plastic b{bottom:9%;font-size:max(12px,8cqw)}
+.duo{display:flex;gap:10px;margin-bottom:10px}.duo .plastic{width:min(130px,45%)}
 .big{font-size:clamp(40px,8vw,64px);font-weight:800;line-height:1.05;font-variant-numeric:tabular-nums}
 #pair{background:var(--soft);padding:14px 16px;border-radius:10px;margin-bottom:22px}
 details.row{border-top:1px solid var(--line)}
 details.row:last-child{border-bottom:1px solid var(--line)}
-.row summary{display:grid;grid-template-columns:28px 1fr auto;gap:4px 12px;align-items:center;padding:14px 0;cursor:pointer;list-style:none}
+.row summary{display:grid;grid-template-columns:112px 1fr auto;gap:6px 12px;align-items:center;padding:14px 0;cursor:pointer;list-style:none}
 .row summary::-webkit-details-marker{display:none}
 .row .amt small{display:block;font-weight:400;font-size:13px;line-height:1.3}.row .amt{text-align:right;font-weight:800;font-size:20px;font-variant-numeric:tabular-nums}
-.bar{grid-column:2/4;height:8px;background:var(--soft);border-radius:4px;overflow:hidden}.bar i{display:block;height:100%;background:var(--blue)}
-.body{padding:0 0 18px 40px}.body ul{margin:8px 0;padding-left:1.2em}
+.bar{grid-column:1/4;height:8px;background:var(--soft);border-radius:4px;overflow:hidden}.bar i{display:block;height:100%;background:var(--blue)}
+.body{padding:0 0 18px}.body ul{margin:8px 0;padding-left:1.2em}
 .tag{display:inline-block;font-size:13px;border:1px solid var(--line);border-radius:5px;padding:0 7px;margin-right:5px}
 .tag.w{color:var(--warn);border-color:currentColor}
+.cond{border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:10px 0 14px}.cond ul{margin:6px 0 0;padding-left:1.2em}.cond li{margin:4px 0}#pair{margin-top:22px}.hint{padding-bottom:12px;color:var(--mute);font-size:14px}
 .brk{display:grid;gap:8px;margin:6px 0 10px}
 .brk div{display:grid;grid-template-columns:1fr auto;gap:0 12px}.brk small{grid-column:1/3}
-@media(max-width:640px){.top{grid-template-columns:minmax(0,1fr)}.plastic{max-width:300px}.body{padding-left:0}}
+@media(max-width:640px){.top{grid-template-columns:minmax(0,1fr)}.top .plastic{max-width:240px}.row summary{grid-template-columns:104px 1fr}.row .amt{grid-column:2;text-align:left}.row .amt small{display:inline;margin-right:4px}.bar{grid-column:1/3!important}.row .plastic{grid-row:1/3}}
 .more{min-height:44px;padding:0 18px;border:1.5px solid var(--ink);background:none;border-radius:8px;margin-top:16px;cursor:pointer}
 </style>
 <main>
@@ -107,7 +111,7 @@ footer{padding:26px 0 40px;font-size:14px;color:var(--mute)}
 </main>
 <footer><div class="in">
 <p>試算以「一般回饋＋加碼，扣到每月上限為止」計算，假設刷在指定通路、每次都切對方案，並已申請電子帳單。點數以 1 點＝1 元計，未計首刷禮與海外手續費。未列入的通路以該卡一般回饋計；超商、保費與 Costco 常被排除，沒有明確資料時以 0 計。</p>
-<p>「官網」表示已讀過銀行頁面，「媒體」表示目前根據比較網站整理。申辦前請以銀行公告為準。本站僅供親友參考，與銀行無合作關係，不構成理財建議。</p>
+<p>「官網」表示已讀過銀行頁面，「媒體」表示目前根據比較網站整理。申辦前請以銀行公告為準。卡片圖是示意圖，不是實際卡面。本站僅供親友參考，與銀行無合作關係，不構成理財建議。</p>
 </div></footer>
 <script>
 {
@@ -148,8 +152,38 @@ const tags=c=>{
   else if(act.length){const u=act.map(r=>r.until).sort()[0],n=(new Date(u)-new Date(asof))/864e5;if(n<=31&&!c.rules.some(r=>r.from>u))h+=`<span class="tag w">${esc(u.slice(5).replace('-','/'))} 到期</span>`}
   return h+`<span class="tag">${c.src==='official'?'官網':'媒體'}</span>`};
 const reqs=x=>[...new Set(x.parts.flatMap(p=>p.r?[...(p.r.needs||[]).map(n=>NEED[n]),...(p.r.asset?[`資產 ${p.r.asset} 萬`]:[])]:[]))];
-const detail=x=>`<div class="brk">${x.parts.map(p=>`<div><span>${CATS[p.k]} ${nt(p.s)} 元${p.r?`，${p.r.r}%`:''}</span><b>${nt(p.v)} 元</b>${p.r?.note||p.r?.cap!=null?`<small>${esc([p.r.note,p.r.cap!=null?`${p.r.base?'加碼':'回饋'}每月上限 ${nt(p.r.cap)}`:''].filter(Boolean).join('；'))}</small>`:p.r?'':'<small>查無回饋或不符你的條件</small>'}</div>`).join('')}</div>
-<p>年費：${esc(x.card.fee.how)}</p><ul>${x.card.tips.map(t=>`<li>${esc(t)}</li>`).join('')}</ul><p>${tags(x.card)}<small>${esc(x.card.checked)} 查核，回饋為${esc(x.card.unit)}</small> <a href="${url(x.card.url)}" target="_blank" rel="noopener">查看來源</a></p>`;
+// 示意卡面：依卡片 id 固定選一種圖樣，不是銀行的真實卡面
+const ART=['<path d="M0 0H92L38 100H0z" fill="#fff" opacity=".16"/>',
+ '<circle cx="132" cy="22" r="46" fill="#fff" opacity=".15"/><circle cx="132" cy="22" r="27" fill="#fff" opacity=".15"/>',
+ '<path d="M0 66Q40 42 80 62T159 48V100H0z" fill="#000" opacity=".17"/><path d="M0 80Q44 58 86 76T159 66V100H0z" fill="#000" opacity=".17"/>',
+ '<path d="M108 0h16L74 100H58zM136 0h16l-50 100H86z" fill="#fff" opacity=".17"/>',
+ '<path d="M159 0v64L95 0zM159 74v26h-26z" fill="#000" opacity=".2"/>'];
+const plastic=c=>{const same=DATA.filter(d=>d.bank===c.bank),n=(same.indexOf(c)+[...c.bank].reduce((a,ch)=>a+ch.codePointAt(0),0))%ART.length;
+  return `<div class="plastic" style="--c:${col(c.color)}" aria-hidden="true"><svg viewBox="0 0 159 100" preserveAspectRatio="none">${ART[n]}<rect x="13" y="37" width="21" height="16" rx="3" fill="#e3c678"/><path d="M13 45h21M23.500 37v16" stroke="#a88a3c" stroke-width=".8"/></svg><span>${esc(c.bank)}</span><b>${esc(c.name.replace(/（.*?）/g,''))}</b></div>`};
+const limited=x=>x.parts.some(p=>p.r&&(p.r.note||p.r.min||p.r.cap!=null));
+const conds=x=>{
+  const c=x.card,used=x.parts.filter(p=>p.r),has=n=>used.some(p=>(p.r.needs||[]).includes(n)),by=new Map(),L=[];
+  used.forEach(p=>by.set(p.r,[...(by.get(p.r)||[]),p]));
+  L.push('已申請該銀行的電子帳單，並按時繳清卡費');
+  if(has('bank'))L.push(`設定${c.bank}帳戶自動扣繳卡費，且扣款成功`);
+  if(has('switch'))L.push('每次消費前，已在銀行 App 切換到對應的方案');
+  if(has('register'))L.push('每期都有登錄活動，且搶到名額');
+  const as=Math.max(0,...used.map(p=>p.r.asset||0));if(as)L.push(`在${c.bank}的平均資產達 ${as} 萬元`);
+  for(const [r,ps] of by){
+    const nm=ps.map(p=>CATS[p.k]).join('、'),t=[];
+    if(r.note)t.push(r.note);
+    if(r.min)t.push(`每月須滿 ${nt(r.min)} 元`);
+    if(r.cap!=null){const full=ps.reduce((a,p)=>a+p.s*(r.r-r.base)/100,0)>=r.cap;t.push(`${r.base?'加碼':'回饋'}每月最多 ${nt(r.cap)} 元${full?'（你的金額已到上限，已扣除）':''}`)}
+    if(t.length)L.push(`${nm} ${r.r}%：${t.join('；')}`);
+  }
+  if(used.some(p=>!p.r.note&&p.r.c.includes('general')))L.push('屬於銀行認定的「一般消費」；繳稅、儲值、分期等通常不算');
+  if(!/^現金$/.test(c.unit))L.push(`回饋是${c.unit}，以 1 點＝1 元估算`);
+  if(used.some(p=>p.k==='overseas'||p.k==='japan'))L.push('未扣除海外交易手續費，多數卡約 1.5%');
+  const u=used.map(p=>p.r.until).sort()[0];if(u)L.push(`在 ${u.replaceAll('-','/')}（含）以前消費，之後權益可能改變`);
+  if(c.src!=='official')L.push('數字整理自比較網站，尚未核對銀行官網');
+  return `<div class="cond"><b>符合以下條件，才拿得到約 ${nt(x.sum)} 元</b><ul>${L.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div>`};
+const detail=x=>`<div class="brk">${x.parts.map(p=>`<div><span>${CATS[p.k]} ${nt(p.s)} 元${p.r?`，${p.r.r}%`:''}</span><b>${nt(p.v)} 元</b>${p.r?'':'<small>查無回饋或不符你的條件</small>'}</div>`).join('')}</div>${conds(x)}
+<p>年費：${esc(x.card.fee.how)}</p><p><b>其他優惠與注意事項</b>（未計入金額）</p><ul>${x.card.tips.map(t=>`<li>${esc(t)}</li>`).join('')}</ul><p>${tags(x.card)}<small>${esc(x.card.checked)} 查核</small> <a href="${url(x.card.url)}" target="_blank" rel="noopener">查看來源</a></p>`;
 function draw(){
   save();
   const n=Object.keys(st.sel).length,tot=Object.values(st.sel).reduce((a,b)=>a+b,0);
@@ -158,17 +192,17 @@ function draw(){
   $('pair').hidden=true;$('list').innerHTML='';$('more').hidden=true;
   if(!n){$('best').textContent='先在上面選至少一個用途。';return}
   if(!res.length){$('best').textContent='沒有符合的卡片。試著放寬年費，或勾選更多願意配合的條件。';return}
-  const x=res[0],q=reqs(x);
-  $('best').innerHTML=`<div class="top"><div class="plastic" style="--c:${col(x.card.color)}"><span>${esc(x.card.bank)}</span><i></i><b>${esc(x.card.name)}</b></div><div><p>每月刷 ${nt(tot)} 元，每月回饋約</p><p class="big">${nt(x.sum)} 元</p><p>等於 ${(x.sum/tot*100).toFixed(2)}%，一年約 ${nt(x.sum*12)} 元。${q.length?`前提是${esc(q.join('、'))}。`:'不需切換或登錄。'}</p><p class="mute">${esc(x.card.fee.how)}</p><p style="margin-top:8px">${tags(x.card)}</p></div></div>`;
+  const x=res[0];
+  $('best').innerHTML=`<div class="top">${plastic(x.card)}<div><h3>${esc(x.card.bank)} ${esc(x.card.name)}</h3><p>每月刷 ${nt(tot)} 元，每月回饋約</p><p class="big">${nt(x.sum)} 元</p><p>等於 ${(x.sum/tot*100).toFixed(2)}%，一年約 ${nt(x.sum*12)} 元。</p></div></div>${detail(x)}`;
   if(n>1){let b=null;for(let i=0;i<res.length;i++)for(let j=i+1;j<res.length;j++){
       if(res[i].card.id.startsWith('cathay-cube')&&res[j].card.id.startsWith('cathay-cube'))continue;
       const A={},B={};res[i].parts.forEach((p,m)=>(p.v>=res[j].parts[m].v?A:B)[p.k]=p.s);
       if(!Object.keys(A).length||!Object.keys(B).length)continue;
       const s=calc(res[i].card,A).sum+calc(res[j].card,B).sum;if(!b||s>b.s)b={s,a:res[i].card,c:res[j].card,A,B}}
     if(b&&b.s-x.sum>=10){$('pair').hidden=false;const nm=o=>Object.keys(o).map(k=>CATS[k]).join('、');
-      $('pair').innerHTML=`<b>帶兩張卡，每月可再多 ${nt(b.s-x.sum)} 元</b><br>${esc(b.a.bank+' '+b.a.name)}刷${nm(b.A)}；${esc(b.c.bank+' '+b.c.name)}刷${nm(b.B)}。`}}
-  const show=full?res:res.slice(0,6);
-  $('list').innerHTML=show.map((y,i)=>`<details class="row"><summary><b>${i+1}</b><span><b>${esc(y.card.bank)} ${esc(y.card.name)}</b><br><small>${esc(reqs(y).join('、')||'免切換、免登錄')}</small></span><span class="amt"><small>每月回饋約</small>${nt(y.sum)} 元</span><span class="bar"><i style="width:${y.sum/x.sum*100}%"></i></span></summary><div class="body">${detail(y)}</div></details>`).join('');
+      $('pair').innerHTML=`<div class="duo">${plastic(b.a)}${plastic(b.c)}</div><b>帶兩張卡，每月可再多 ${nt(b.s-x.sum)} 元</b><br>${esc(b.a.bank+' '+b.a.name)}刷${nm(b.A)}；${esc(b.c.bank+' '+b.c.name)}刷${nm(b.B)}。同樣須符合兩張卡各自的條件。`}}
+  const show=(full?res:res.slice(0,6)).slice(1);
+  $('list').innerHTML=(show.length?'<h2>其他推薦</h2><p class="hint">金額都是估算，須符合各卡條件才拿得到，點開可看條件。卡片圖為示意，非實際卡面。</p>':'')+show.map((y,i)=>`<details class="row"><summary>${plastic(y.card)}<span><b>${i+2}. ${esc(y.card.bank)} ${esc(y.card.name)}</b><br><small>${esc([...reqs(y),...(limited(y)?['限指定通路或上限']:[])].join('、')||'免切換、免登錄')}</small></span><span class="amt"><small>每月回饋約</small>${nt(y.sum)} 元</span><span class="bar"><i style="width:${y.sum/x.sum*100}%"></i></span></summary><div class="body">${detail(y)}</div></details>`).join('');
   $('more').hidden=res.length<=6;$('more').textContent=full?'只看前 6 名':`顯示全部 ${res.length} 張`;
 }
 function amts(){$('amts').innerHTML=Object.entries(st.sel).map(([k,v])=>`<label><span>${CATS[k]}</span><input id="a-${k}" data-k="${k}" type="number" inputmode="numeric" min="0" step="500" value="${+v}">元</label>`).join('')}
