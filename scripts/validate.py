@@ -46,6 +46,8 @@ for c in data["cards"]:
         err(w, "src 錯誤")
     if not is_date(c.get("checked")):
         err(w, "checked 不是日期")
+    if "income" in c and not num(c["income"]):
+        err(w, "income 須為數字（萬元）")
     fee = c.get("fee", {})
     if fee.get("level") not in LEVELS or not fee.get("how"):
         err(w, "fee 錯誤")

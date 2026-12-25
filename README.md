@@ -20,6 +20,7 @@ Settings → Pages → Source 選 Deploy from a branch → `main`、`/ (root)`�
 
 - `src`：`official` 已讀過銀行頁面；`media` 依比較網站整理
 - `checked`：該卡最後成功查核日
+- `income`：申請所需年收入（萬元），查到才填
 - `fee.level`：`easy` 可長期免年費、`first` 首年免但次年條件待查、`pay` 要繳、`unknown` 待查
 - `rules[]`：`c` 適用用途、`r` 合計回饋率（%）、`base` 不受上限影響的部分、`cap` 每月加碼上限（元）、`g` 共用上限的群組、`min` 門檻、`needs` 需配合條件、`asset` 資產門檻（萬元）、`from`／`until` 適用期間
 
